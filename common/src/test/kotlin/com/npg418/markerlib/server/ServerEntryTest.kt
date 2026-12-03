@@ -8,13 +8,13 @@ import org.junit.jupiter.api.Test
 class ServerEntryTest {
     @Test
     fun nbtRoundTrip() {
-        val nbt = ServerEntry.CODEC.encodeStart(NbtOps.INSTANCE, SAMPLE).getOrThrow(false, ::error)
-        val parsed = ServerEntry.CODEC.parse(NbtOps.INSTANCE, nbt).getOrThrow(false, ::error)
+        val nbt = ServerMarker.CODEC.encodeStart(NbtOps.INSTANCE, SAMPLE).getOrThrow(false, ::error)
+        val parsed = ServerMarker.CODEC.parse(NbtOps.INSTANCE, nbt).getOrThrow(false, ::error)
         assertEquals(SAMPLE, parsed)
     }
 
     companion object {
         private val SAMPLE =
-            ServerEntry(marker = Marker(id = "test"), visibleTo = "@a[team=red]", entitySelector = "@e[team=red]")
+            ServerMarker(marker = Marker(id = "test"), visibleTo = "@a[team=red]", entitySelector = "@e[team=red]")
     }
 }

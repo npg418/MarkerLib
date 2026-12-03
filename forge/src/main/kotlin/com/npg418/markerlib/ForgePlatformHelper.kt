@@ -12,4 +12,7 @@ class ForgePlatformHelper : PlatformHelper {
     override fun isModLoaded(id: String): Boolean = ModList.get().isLoaded(id)
 
     override fun sendPacket(player: ServerPlayer, packet: MarkerPacket) = MarkerNetwork.send(player, packet)
+
+    override fun sendPacket(players: Collection<ServerPlayer>, packet: MarkerPacket) =
+        players.forEach { MarkerNetwork.send(it, packet) }
 }

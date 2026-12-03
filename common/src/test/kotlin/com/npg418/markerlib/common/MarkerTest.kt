@@ -27,9 +27,9 @@ class MarkerTest {
     companion object {
         private val SAMPLE = Marker(
             id = "test",
-            positions = listOf(DimensionalPosition(Vec3(1.5, 64.0, -3.25))),
-            entities = mapOf(UUID.randomUUID() to DimensionalPosition(Vec3(2.0, 63.0, -26.0))),
-            icon = MarkerIcon(size = 1.5f, entityIconOffset = 1.0),
+            positions = listOf(GlobalVec3(Vec3(1.5, 64.0, -3.25))),
+            entities = mapOf(UUID.randomUUID() to GlobalVec3(Vec3(2.0, 63.0, -26.0))),
+            icon = MarkerAppearance(scale = 1.5f, entityOffset = 1.0),
             color = 0x00FF00,
             topText = "{name}",
             bottomText = "{distance}m",

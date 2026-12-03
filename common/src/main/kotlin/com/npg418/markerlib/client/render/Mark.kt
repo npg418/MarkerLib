@@ -1,17 +1,17 @@
 package com.npg418.markerlib.client.render
 
 import com.npg418.markerlib.common.Marker
-import com.npg418.markerlib.common.MarkerIcon
+import com.npg418.markerlib.common.MarkerAppearance
 import net.minecraft.world.phys.Vec3
 import java.util.*
 
 internal class WorldPoint(val position: Vec3, val uuid: UUID? = null) {
-    fun iconPosition(icon: MarkerIcon): Vec3 = if (uuid == null) {
+    fun iconPosition(icon: MarkerAppearance): Vec3 = if (uuid == null) {
         position
     } else {
         position.add(
             0.0,
-            icon.entityIconOffset,
+            icon.entityOffset,
             0.0,
         )
     }

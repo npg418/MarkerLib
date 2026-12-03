@@ -10,6 +10,7 @@ interface PlatformHelper {
     fun isModLoaded(id: String): Boolean
 
     fun sendPacket(player: ServerPlayer, packet: MarkerPacket)
+    fun sendPacket(players: Collection<ServerPlayer>, packet: MarkerPacket)
 }
 
 object Platform : PlatformHelper by loadService()

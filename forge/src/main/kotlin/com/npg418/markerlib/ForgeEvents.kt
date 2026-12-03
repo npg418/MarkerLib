@@ -4,7 +4,7 @@ import com.npg418.markerlib.client.ClientMarkers
 import com.npg418.markerlib.client.render.MarkerRenderer
 import com.npg418.markerlib.datagen.ModItemModelProvider
 import com.npg418.markerlib.datagen.ModLanguageProvider
-import com.npg418.markerlib.server.MarkerService
+import com.npg418.markerlib.server.ServerMarkers
 import com.npg418.markerlib.server.command.MarkerCommand
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.level.Level
@@ -20,7 +20,6 @@ import net.minecraftforge.event.entity.EntityLeaveLevelEvent
 import net.minecraftforge.event.entity.living.LivingDeathEvent
 import net.minecraftforge.event.entity.player.PlayerEvent
 import net.minecraftforge.event.server.ServerStartedEvent
-import net.minecraftforge.event.server.ServerStoppedEvent
 import net.minecraftforge.eventbus.api.SubscribeEvent
 import net.minecraftforge.fml.common.Mod
 
@@ -39,43 +38,38 @@ object CommonModEvents {
 
 @Mod.EventBusSubscriber(modid = MarkerLib.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 object CommonForgeEvents {
-    private fun service(level: Level): MarkerService? =
-        if (level.isClientSide) null else level.server?.let(MarkerService::of)
+    private fun markers(level: Level): ServerMarkers? =
+        if (level.isClientSide) null else level.server?.let(ServerMarkers::of)
 
     @SubscribeEvent
     fun onServerTick(e: TickEvent.ServerTickEvent) {
-        if (e.phase == TickEvent.Phase.END) MarkerService.of(e.server).tick()
+        if (e.phase == TickEvent.Phase.END) ServerMarkers.of(e.server).tick()
     }
 
     @SubscribeEvent
     fun onServerStarted(e: ServerStartedEvent) {
-        MarkerService.of(e.server).markDirty()
-    }
-
-    @SubscribeEvent
-    fun onServerStopped(@Suppress("UNUSED_PARAMETER") e: ServerStoppedEvent) {
-        MarkerService.release()
+        ServerMarkers.of(e.server).markDirty()
     }
 
     @SubscribeEvent
     fun onEntityJoin(e: EntityJoinLevelEvent) {
-        service(e.level)?.markDirty()
+        markers(e.level)?.markDirty()
     }
 
     @SubscribeEvent
     fun onEntityLeave(e: EntityLeaveLevelEvent) {
-        service(e.level)?.markDirty()
+        markers(e.level)?.markDirty()
     }
 
     @SubscribeEvent
     fun onLivingDeath(e: LivingDeathEvent) {
-        service(e.entity.level())?.markDirty()
+        markers(e.entity.level())?.markDirty()
     }
 
     @SubscribeEvent
     fun onLogin(e: PlayerEvent.PlayerLoggedInEvent) {
         (e.entity as? ServerPlayer)?.let {
-            MarkerService.of(it.server).apply {
+            ServerMarkers.of(it.server).apply {
                 markDirty()
                 syncTo(it)
             }
@@ -84,7 +78,7 @@ object CommonForgeEvents {
 
     @SubscribeEvent
     fun onLogout(e: PlayerEvent.PlayerLoggedOutEvent) {
-        service(e.entity.level())?.markDirty()
+        markers(e.entity.level())?.markDirty()
     }
 
     @SubscribeEvent

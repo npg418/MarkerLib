@@ -37,14 +37,14 @@ internal class MarkPainter(private val g: GuiGraphics, private val font: Font, p
             scale(distScale, distScale, 1f)
             drawLabels(mark, alpha, clampToScreen = false)
             val skin = if (marker.icon.playerFace) faceSkin(mark) else null
-            if (skin != null) drawFace(marker, skin, alpha) else drawIcon(marker, marker.icon.iconTexture, alpha)
+            if (skin != null) drawFace(marker, skin, alpha) else drawIcon(marker, marker.icon.icon, alpha)
         }
     }
 
     private fun paintAtEdge(mark: Mark, p: Placement.AtEdge) {
         val marker = mark.marker
         val skin = if (marker.icon.arrowFace) faceSkin(mark) else null
-        val texture = marker.icon.arrowTexture
+        val texture = marker.icon.arrow
         if (skin == null && texture == null) return
 
         withPose {
@@ -98,7 +98,7 @@ internal class MarkPainter(private val g: GuiGraphics, private val font: Font, p
         RenderSystem.enableBlend()
         g.setColor(tint.r / 255f, tint.g / 255f, tint.b / 255f, alpha)
         withPose {
-            scale(marker.icon.size, marker.icon.size, 1f)
+            scale(marker.icon.scale, marker.icon.scale, 1f)
             if (angle != 0f) mulPose(Axis.ZP.rotation(angle))
             translate(-size / 2f, -size / 2f, 0f)
             g.blit(texture, 0, 0, size, size, 0f, 0f, 1, 1, 1, 1)
@@ -115,7 +115,7 @@ internal class MarkPainter(private val g: GuiGraphics, private val font: Font, p
 
         RenderSystem.enableBlend()
         withPose {
-            scale(marker.icon.size, marker.icon.size, 1f)
+            scale(marker.icon.scale, marker.icon.scale, 1f)
             translate(-size / 2f, -size / 2f, 0f)
             g.fill(-1, -1, size + 1, size + 1, frame)
             g.setColor(1f, 1f, 1f, alpha)

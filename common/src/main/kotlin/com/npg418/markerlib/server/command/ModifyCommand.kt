@@ -8,7 +8,7 @@ import com.mojang.brigadier.arguments.StringArgumentType.greedyString
 import com.mojang.brigadier.arguments.StringArgumentType.word
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.npg418.markerlib.common.Marker
-import com.npg418.markerlib.common.MarkerIcon
+import com.npg418.markerlib.common.MarkerAppearance
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands.argument
 import net.minecraft.commands.Commands.literal
@@ -23,11 +23,11 @@ object ModifyCommand {
                     "icon",
                     ResourceLocationArgument.id(),
                     ResourceLocationArgument::getId,
-                ) { copy(icon = icon.copy(iconTexture = it, playerFace = false)) }.then(
+                ) { copy(icon = icon.copy(icon = it, playerFace = false)) }.then(
                     literal("default").executes { ctx ->
                         updateMarker(ctx) {
                             copy(
-                                icon = icon.copy(iconTexture = MarkerIcon.DEFAULT_ICON, playerFace = false),
+                                icon = icon.copy(icon = MarkerAppearance.DEFAULT_ICON, playerFace = false),
                             )
                         }
                     },
@@ -41,11 +41,11 @@ object ModifyCommand {
                     "arrow",
                     ResourceLocationArgument.id(),
                     ResourceLocationArgument::getId,
-                    { copy(icon = icon.copy(arrowTexture = null, arrowFace = false)) },
-                ) { copy(icon = icon.copy(arrowTexture = it)) }.then(
+                    { copy(icon = icon.copy(arrow = null, arrowFace = false)) },
+                ) { copy(icon = icon.copy(arrow = it)) }.then(
                     literal("default").executes { ctx ->
                         updateMarker(ctx) {
-                            copy(icon = icon.copy(arrowTexture = MarkerIcon.DEFAULT_ARROW, arrowFace = false))
+                            copy(icon = icon.copy(arrow = MarkerAppearance.DEFAULT_ARROW, arrowFace = false))
                         }
                     },
                 ).then(
@@ -56,15 +56,15 @@ object ModifyCommand {
             ).then(
                 property(
                     "size",
-                    floatArg(MarkerIcon.MIN_SIZE, MarkerIcon.MAX_SIZE),
+                    floatArg(MarkerAppearance.MIN_SCALE, MarkerAppearance.MAX_SCALE),
                     FloatArgumentType::getFloat,
-                ) { copy(icon = icon.copy(size = it)) },
+                ) { copy(icon = icon.copy(scale = it)) },
             ).then(
                 property(
                     "entity_offset",
                     doubleArg(),
                     DoubleArgumentType::getDouble,
-                ) { copy(icon = icon.copy(entityIconOffset = it)) },
+                ) { copy(icon = icon.copy(entityOffset = it)) },
             ).then(
                 property(
                     "blend",
@@ -111,12 +111,12 @@ object ModifyCommand {
 
     private fun visibleToNode() = literal("visible_to").then(
         literal("all").executes { ctx ->
-            updateServerEntry(ctx) { it.copy(visibleTo = null) }
+            updateMarker(ctx) { it.copy(visibleTo = null) }
         },
     ).then(
         argument("players", EntityArgument.players()).executes { ctx ->
             val raw = ctx.rawArgument("players")
-            updateServerEntry(ctx, refresh = true) { it.copy(visibleTo = raw) }
+            updateMarker(ctx) { it.copy(visibleTo = raw) }
         },
     )
 }

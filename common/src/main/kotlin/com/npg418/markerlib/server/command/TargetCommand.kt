@@ -1,10 +1,9 @@
 package com.npg418.markerlib.server.command
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
-import com.npg418.markerlib.common.DimensionalPosition
-import com.npg418.markerlib.format
-import com.npg418.markerlib.isClose
-import com.npg418.markerlib.server.MarkerService
+import com.npg418.markerlib.common.GlobalVec3
+import com.npg418.markerlib.utils.format
+import com.npg418.markerlib.utils.isClose
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands.argument
 import net.minecraft.commands.Commands.literal
@@ -19,14 +18,14 @@ object TargetCommand {
 
     private fun addNode() = literal("add").then(
         argument("selector", entities()).executes { ctx ->
-            updateServerEntry(ctx) { it.copy(entitySelector = ctx.rawArgument("selector")) }
+            updateMarker(ctx) { it.copy(entitySelector = ctx.rawArgument("selector")) }
         },
     ).then(
-        positionsAugmentNode { ctx, i ->
+        positionsArgumentNode { ctx, i ->
             updateMarker(ctx) {
                 copy(
                     positions =
-                    positions + ctx.positions(i).map { DimensionalPosition(it, ctx.dimension) },
+                    positions + ctx.positions(i).map { GlobalVec3(it, ctx.dimension) },
                 )
             }
         },
@@ -34,14 +33,14 @@ object TargetCommand {
 
     private fun removeNode() = literal("remove").then(
         literal("selector").executes { ctx ->
-            updateServerEntry(ctx, refresh = true) { it.copy(entitySelector = null) }
+            updateMarker(ctx) { it.copy(entitySelector = null) }
         },
     ).then(
-        positionsAugmentNode(suggestions = ::existingPoints) { ctx, i ->
+        positionsArgumentNode(suggestions = ::existingPoints) { ctx, i ->
             updateMarker(ctx) {
                 val rest = positions.filterNot { existing ->
                     ctx.positions(i).any { specified ->
-                        existing.isClose(DimensionalPosition(specified, ctx.dimension))
+                        existing.isClose(GlobalVec3(specified, ctx.dimension))
                     }
                 }
                 if (rest.size == positions.size) throw CommandErrors.NO_SUCH_POINT.create()

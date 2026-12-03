@@ -7,7 +7,7 @@ import net.minecraft.client.gui.Font
 internal object MarkMetrics {
     const val LABEL_GAP = 2f
 
-    fun iconSize(marker: Marker): Float = ClientConfig.baseIconSize * marker.icon.size
+    fun iconSize(marker: Marker): Float = ClientConfig.baseIconSize * marker.icon.scale
 
     fun labelHeight(font: Font): Float = font.lineHeight * ClientConfig.Scale.textScale
 

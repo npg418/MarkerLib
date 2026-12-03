@@ -1,6 +1,6 @@
 package com.npg418.markerlib.client.render
 
-import com.npg418.markerlib.format
+import com.npg418.markerlib.utils.format
 import net.minecraft.client.Minecraft
 import java.util.*
 import kotlin.math.roundToInt
