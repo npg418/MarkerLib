@@ -18,8 +18,8 @@ inline fun <reified A : Any> argument(
     type: ArgumentType<A>,
     block: RequiredArgumentBuilder<CommandSourceStack, A>.(CommandContext<CommandSourceStack>.() -> A) -> Unit,
 ): RequiredArgumentBuilder<CommandSourceStack, A> {
-    val lookup: CommandContext<CommandSourceStack>.() -> A = { getArgument<A>(name) }
-    return Commands.argument(name, type).apply { block(lookup) }
+    val getter: CommandContext<CommandSourceStack>.() -> A = { getArgument<A>(name) }
+    return Commands.argument(name, type).apply { block(getter) }
 }
 
 fun <T : ArgumentBuilder<CommandSourceStack, T>> T.literal(
@@ -32,15 +32,12 @@ inline fun <T : ArgumentBuilder<CommandSourceStack, T>, reified A : Any> T.argum
     type: ArgumentType<A>,
     block: RequiredArgumentBuilder<CommandSourceStack, A>.(CommandContext<CommandSourceStack>.() -> A) -> Unit,
 ): T {
-    val lookup: CommandContext<CommandSourceStack>.() -> A = { getArgument<A>(name) }
-    return then(Commands.argument(name, type).apply { block(lookup) })
+    val getter: CommandContext<CommandSourceStack>.() -> A = { getArgument<A>(name) }
+    return then(Commands.argument(name, type).apply { block(getter) })
 }
 
-fun <T : ArgumentBuilder<CommandSourceStack, T>> ArgumentBuilder<CommandSourceStack, T>.runs(
-    block: CommandContext<CommandSourceStack>.() -> Int,
-): ArgumentBuilder<CommandSourceStack, T> = executes {
-    it.block()
-}
+fun <T : ArgumentBuilder<CommandSourceStack, T>> T.runs(block: CommandContext<CommandSourceStack>.() -> Int): T =
+    executes { it.block() }
 
 inline fun <reified T> CommandContext<CommandSourceStack>.getArgument(name: String): T =
     getArgument(name, T::class.java)
