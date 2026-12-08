@@ -6,11 +6,10 @@ import com.mojang.brigadier.context.CommandContext
 import com.npg418.markerlib.server.ServerMarker
 import com.npg418.markerlib.server.ServerMarkers
 import com.npg418.markerlib.server.ServerTarget
-import com.npg418.markerlib.utils.argument
 import com.npg418.markerlib.utils.literal
 import com.npg418.markerlib.utils.runs
-import com.npg418.markerlib.utils.withDimension
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.network.chat.Component
 
 object CreateCommand {
@@ -18,11 +17,10 @@ object CreateCommand {
         idArgument { id ->
             pointsArgument { points ->
                 runs {
-                    val dimension = source.level.dimension()
-                    createMarker(id(), ServerTarget.Fixed(points().map { it.withDimension(dimension) }))
+                    createMarker(id(), ServerTarget.Fixed(points()))
                 }
             }
-            argument("selector", StoredSelectorArgument.entities()) { selector ->
+            selectorArgument(EntityArgument.entities()) { selector ->
                 runs {
                     createMarker(id(), ServerTarget.Entities(selector()))
                 }
