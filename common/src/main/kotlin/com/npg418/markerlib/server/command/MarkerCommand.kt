@@ -9,7 +9,6 @@ object MarkerCommand {
         dispatcher.register(
             literal("marker").requires { it.hasPermission(2) }
                 .then(CreateCommand.node())
-                .then(TargetCommand.node())
                 .then(ModifyCommand.node())
                 .then(ManageCommands.removeNode())
                 .then(ManageCommands.clearNode())

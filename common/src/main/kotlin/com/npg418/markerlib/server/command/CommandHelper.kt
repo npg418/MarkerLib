@@ -25,8 +25,6 @@ internal object CommandErrors {
     val NOT_FOUND = DynamicCommandExceptionType { Component.literal("Marker not found: $it") }
     val EXISTS = DynamicCommandExceptionType { Component.literal("Marker already exists: $it") }
     val BAD_COLOR = SimpleCommandExceptionType(Component.literal("Color must be RRGGBB (hex)"))
-    val NO_SUCH_POINT = SimpleCommandExceptionType(Component.literal("No matching point"))
-    val SELECTOR_REQUIRED = SimpleCommandExceptionType(Component.literal("Selector argument is required"))
     val WRONG_TARGET = Dynamic2CommandExceptionType { id, kind ->
         Component.literal("Marker $id has a different target type (expected: $kind)")
     }
