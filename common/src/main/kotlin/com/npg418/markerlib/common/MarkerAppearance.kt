@@ -11,7 +11,7 @@ data class MarkerAppearance(
     val icon: ResourceLocation = DEFAULT_ICON,
     val arrow: ResourceLocation? = null,
     val scale: Float = 1f,
-    val color: Int = Random.nextInt(RGB_MIN, RGB_MAX + 1),
+    val color: Int = randomRGB(),
     val blend: Float = 1f,
     val entityOffset: Double = DEFAULT_OFFSET,
     val hideByBlock: Boolean = false,
@@ -24,18 +24,23 @@ data class MarkerAppearance(
         const val MIN_SCALE = 0.25f
         const val MAX_SCALE = 4f
 
-        const val RGB_MIN = 0x000000
-        const val RGB_MAX = 0xFFFFFF
+        const val MIN_RGB = 0x000000
+        const val MAX_RGB = 0xFFFFFF
+
+        const val MIN_BLEND = 0f
+        const val MAX_BLEND = 1f
 
         const val DEFAULT_OFFSET = 0.2
+
+        fun randomRGB(): Int = Random.nextInt(MIN_RGB, MAX_RGB + 1)
 
         val CODEC: Codec<MarkerAppearance> = RecordCodecBuilder.create { instance ->
             instance.group(
                 ResourceLocation.CODEC.fieldOf("texture").forGetter { it.icon },
                 ResourceLocation.CODEC.nullableFieldOf("arrow").forGetter { it.arrow },
                 Codec.floatRange(MIN_SCALE, MAX_SCALE).fieldOf("scale").forGetter { it.scale },
-                Codec.intRange(RGB_MIN, RGB_MAX).fieldOf("color").forGetter { it.color },
-                Codec.floatRange(0f, 1f).fieldOf("blend").forGetter { it.blend },
+                Codec.intRange(MIN_RGB, MAX_RGB).fieldOf("color").forGetter { it.color },
+                Codec.floatRange(MIN_BLEND, MAX_BLEND).fieldOf("blend").forGetter { it.blend },
                 Codec.DOUBLE.fieldOf("entityOffset").forGetter { it.entityOffset },
                 Codec.BOOL.fieldOf("hideByBlock").forGetter { it.hideByBlock },
             ).apply(instance, ::MarkerAppearance)
