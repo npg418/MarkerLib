@@ -19,7 +19,7 @@ sealed interface ServerTarget {
         }
     }
 
-    data class Entities(val selector: StoredSelector) : ServerTarget {
+    data class Entities(val selector: StoredEntitySelector) : ServerTarget {
         override fun resolve(source: CommandSourceStack): MarkerTarget = MarkerTarget.Entities(
             selector.entities(source).associate {
                 it.uuid to GlobalVec3(
@@ -32,7 +32,7 @@ sealed interface ServerTarget {
         override fun toString(): String = selector.toString()
 
         companion object {
-            val CODEC: Codec<Entities> = StoredSelector.CODEC.xmap(::Entities, Entities::selector)
+            val CODEC: Codec<Entities> = StoredEntitySelector.CODEC.xmap(::Entities, Entities::selector)
         }
     }
 

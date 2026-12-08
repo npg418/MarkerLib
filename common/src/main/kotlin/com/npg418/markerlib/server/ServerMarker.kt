@@ -14,7 +14,7 @@ data class ServerMarker(
     val target: ServerTarget,
     val appearance: MarkerAppearance = MarkerAppearance(),
     val label: MarkerLabel = MarkerLabel(),
-    val visibleTo: StoredSelector? = null,
+    val visibleTo: StoredEntitySelector? = null,
 ) {
     fun toMarker(source: CommandSourceStack) = Marker(
         id,
@@ -35,7 +35,7 @@ data class ServerMarker(
                 ServerTarget.CODEC.fieldOf("target").forGetter { it.target },
                 MarkerAppearance.CODEC.fieldOf("appearance").forGetter { it.appearance },
                 MarkerLabel.CODEC.fieldOf("label").forGetter { it.label },
-                StoredSelector.CODEC.nullableFieldOf("visibleTo").forGetter { it.visibleTo },
+                StoredEntitySelector.CODEC.nullableFieldOf("visibleTo").forGetter { it.visibleTo },
             ).apply(instance, ::ServerMarker)
         }
     }

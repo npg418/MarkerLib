@@ -10,14 +10,14 @@ import net.minecraft.commands.arguments.selector.EntitySelectorParser
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
 
-class StoredSelector(private val parsed: EntitySelector, val raw: String) {
+class StoredEntitySelector(private val parsed: EntitySelector, val raw: String) {
     fun entities(source: CommandSourceStack): List<Entity> = parsed.findEntities(source)
     fun players(source: CommandSourceStack): List<ServerPlayer> = parsed.findPlayers(source)
 
     override fun toString(): String = raw
 
     companion object {
-        val CODEC: Codec<StoredSelector> = Codec.STRING.comapFlatMap(
+        val CODEC: Codec<StoredEntitySelector> = Codec.STRING.comapFlatMap(
             { raw ->
                 try {
                     DataResult.success(parse(raw))
@@ -25,9 +25,9 @@ class StoredSelector(private val parsed: EntitySelector, val raw: String) {
                     DataResult.error { "Invalid selector '$raw': ${e.message}" }
                 }
             },
-            StoredSelector::raw,
+            StoredEntitySelector::raw,
         )
 
-        fun parse(raw: String): StoredSelector = StoredSelector(EntitySelectorParser(StringReader(raw)).parse(), raw)
+        fun parse(raw: String): StoredEntitySelector = StoredEntitySelector(EntitySelectorParser(StringReader(raw)).parse(), raw)
     }
 }

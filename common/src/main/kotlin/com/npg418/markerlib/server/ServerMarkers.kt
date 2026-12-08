@@ -15,10 +15,10 @@ class ServerMarkers private constructor(val server: MinecraftServer) : SavedData
     val all: Collection<ServerMarker> get() = markers.values
     operator fun get(id: String) = markers[id]
 
-    fun put(entry: ServerMarker) {
-        markers[entry.id] = entry
+    fun put(marker: ServerMarker) {
+        markers[marker.id] = marker
         setDirty()
-        sync.update(entry)
+        sync.update(marker)
     }
 
     fun remove(id: String) = markers.remove(id)?.also {
