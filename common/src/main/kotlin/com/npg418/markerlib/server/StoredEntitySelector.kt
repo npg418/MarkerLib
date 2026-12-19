@@ -28,6 +28,7 @@ class StoredEntitySelector(private val parsed: EntitySelector, val raw: String) 
             StoredEntitySelector::raw,
         )
 
-        fun parse(raw: String): StoredEntitySelector = StoredEntitySelector(EntitySelectorParser(StringReader(raw)).parse(), raw)
+        fun parse(raw: String): StoredEntitySelector =
+            StoredEntitySelector(EntitySelectorParser(StringReader(raw)).parse(), raw)
     }
 }

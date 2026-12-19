@@ -9,10 +9,10 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
 import com.mojang.brigadier.suggestion.SuggestionProvider
 import com.npg418.markerlib.common.GlobalVec3
+import com.npg418.markerlib.common.at
 import com.npg418.markerlib.server.ServerMarkers
 import com.npg418.markerlib.server.StoredEntitySelector
 import com.npg418.markerlib.utils.argument
-import com.npg418.markerlib.utils.withDimension
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.SharedSuggestionProvider
 import net.minecraft.commands.arguments.EntityArgument
@@ -65,15 +65,16 @@ private fun <T : ArgumentBuilder<CommandSourceStack, T>> T.pointsArgument(
     val getters = previous + getter
     block {
         val dimension = source.level.dimension()
-        getters.map { it().getPosition(source).withDimension(dimension) }
+        getters.map { it().getPosition(source) at dimension }
     }
     if (index < MAX_POINTS) pointsArgument(index + 1, getters, block)
 }
 
 fun <T : ArgumentBuilder<CommandSourceStack, T>> T.selectorArgument(
-    type: EntityArgument, block: RequiredArgumentBuilder<CommandSourceStack, EntitySelector>.(
+    type: EntityArgument,
+    block: RequiredArgumentBuilder<CommandSourceStack, EntitySelector>.(
         CommandContext<CommandSourceStack>.() -> StoredEntitySelector,
-    ) -> Unit
+    ) -> Unit,
 ): T = argument("selector", type) { selector ->
     val getter: CommandContext<CommandSourceStack>.() -> StoredEntitySelector =
         { StoredEntitySelector(selector(), nodes.first { it.node.name == "selector" }.range.get(input)) }

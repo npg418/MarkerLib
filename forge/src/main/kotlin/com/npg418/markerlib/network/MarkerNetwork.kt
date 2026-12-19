@@ -2,10 +2,7 @@ package com.npg418.markerlib.network
 
 import com.npg418.markerlib.MarkerLib
 import com.npg418.markerlib.client.ClientMarkers
-import com.npg418.markerlib.common.AddPacket
-import com.npg418.markerlib.common.MarkerPacket
-import com.npg418.markerlib.common.RemovePacket
-import com.npg418.markerlib.common.SyncPacket
+import com.npg418.markerlib.common.*
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerPlayer
 import net.minecraftforge.network.NetworkDirection
@@ -27,17 +24,22 @@ object MarkerNetwork {
         CHANNEL.messageBuilder(SyncPacket::class.java, 0, NetworkDirection.PLAY_TO_CLIENT)
             .encoder(SyncPacket::encode)
             .decoder(SyncPacket::decode)
-            .consumerMainThread { msg, _ -> ClientMarkers.replaceAll(msg.markers) }
+            .consumerMainThread { packet, _ -> ClientMarkers.replaceAll(packet.markers) }
             .add()
         CHANNEL.messageBuilder(AddPacket::class.java, 1, NetworkDirection.PLAY_TO_CLIENT)
             .encoder(AddPacket::encode)
             .decoder(AddPacket::decode)
-            .consumerMainThread { msg, _ -> ClientMarkers.put(msg.marker) }
+            .consumerMainThread { packet, _ -> ClientMarkers.put(packet.marker) }
             .add()
         CHANNEL.messageBuilder(RemovePacket::class.java, 2, NetworkDirection.PLAY_TO_CLIENT)
             .encoder(RemovePacket::encode)
             .decoder(RemovePacket::decode)
-            .consumerMainThread { msg, _ -> ClientMarkers.remove(msg.id) }
+            .consumerMainThread { packet, _ -> ClientMarkers.remove(packet.id) }
+            .add()
+        CHANNEL.messageBuilder(EntitiesUpdatePacket::class.java, 3, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(EntitiesUpdatePacket::encode)
+            .decoder(EntitiesUpdatePacket::decode)
+            .consumerMainThread { packet, _ -> ClientMarkers.updateEntities(packet.id, packet.target) }
             .add()
     }
 

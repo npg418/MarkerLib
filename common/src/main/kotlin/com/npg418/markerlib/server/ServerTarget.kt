@@ -7,10 +7,10 @@ import com.npg418.markerlib.common.MarkerTarget
 import net.minecraft.commands.CommandSourceStack
 
 sealed interface ServerTarget {
-    fun resolve(source: CommandSourceStack): MarkerTarget
+    fun resolve(source: CommandSourceStack, yOffset: Double): MarkerTarget
 
     data class Fixed(val points: List<GlobalVec3>) : ServerTarget {
-        override fun resolve(source: CommandSourceStack): MarkerTarget = MarkerTarget.Fixed(points)
+        override fun resolve(source: CommandSourceStack, yOffset: Double) = MarkerTarget.Fixed(points)
 
         override fun toString(): String = points.toString()
 
@@ -20,10 +20,10 @@ sealed interface ServerTarget {
     }
 
     data class Entities(val selector: StoredEntitySelector) : ServerTarget {
-        override fun resolve(source: CommandSourceStack): MarkerTarget = MarkerTarget.Entities(
+        override fun resolve(source: CommandSourceStack, yOffset: Double): MarkerTarget = MarkerTarget.Entities(
             selector.entities(source).associate {
                 it.uuid to GlobalVec3(
-                    pos = it.position().add(0.0, it.bbHeight.toDouble(), 0.0),
+                    position = it.position().add(0.0, it.bbHeight + yOffset, 0.0),
                     dimension = it.level().dimension(),
                 )
             },

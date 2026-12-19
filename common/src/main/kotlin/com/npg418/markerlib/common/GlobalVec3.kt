@@ -13,35 +13,37 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.Vec3
 
-data class GlobalVec3(val pos: Vec3, val dimension: ResourceKey<Level> = Level.OVERWORLD) {
+data class GlobalVec3(val position: Vec3, val dimension: ResourceKey<Level> = Level.OVERWORLD) {
     fun isClose(other: GlobalVec3, epsilon: Double = VEC3_EPSILON) =
-        dimension == other.dimension && pos.isClose(other.pos, epsilon)
+        dimension == other.dimension && position.isClose(other.position, epsilon)
 
-    override fun toString(): String = if (dimension != Level.OVERWORLD) "$pos@$dimension" else pos.toString()
+    override fun toString(): String = if (dimension != Level.OVERWORLD) "$position@$dimension" else position.toString()
 
     companion object {
         private val RECORD_CODEC: Codec<GlobalVec3> = RecordCodecBuilder.create { instance ->
             instance.group(
-                Vec3.CODEC.fieldOf("pos").forGetter { it.pos },
+                Vec3.CODEC.fieldOf("pos").forGetter { it.position },
                 Level.RESOURCE_KEY_CODEC.fieldOf("dimension").forGetter { it.dimension },
             ).apply(instance, ::GlobalVec3)
         }
 
         val CODEC: Codec<GlobalVec3> = Codec.either(Vec3.CODEC, RECORD_CODEC).xmap(
             { either -> either.map({ GlobalVec3(it) }, { it }) },
-            { dp -> if (dp.dimension == Level.OVERWORLD) Either.left(dp.pos) else Either.right(dp) },
+            { dp -> if (dp.dimension == Level.OVERWORLD) Either.left(dp.position) else Either.right(dp) },
         )
     }
 }
 
+infix fun Vec3.at(dimension: ResourceKey<Level>) = GlobalVec3(this, dimension)
+
 fun FriendlyByteBuf.writeGlobalVec3(globalVec3: GlobalVec3) {
     with(globalVec3) {
-        writeVec3(pos)
+        writeVec3(position)
         writeNullable(dimension.takeIf { it != Level.OVERWORLD }) { b, d -> b.writeResourceKey(d) }
     }
 }
 
 fun FriendlyByteBuf.readGlobalVec3() = GlobalVec3(
-    pos = readVec3(),
+    position = readVec3(),
     dimension = readNullable { it.readResourceKey(Registries.DIMENSION) } ?: Level.OVERWORLD,
 )

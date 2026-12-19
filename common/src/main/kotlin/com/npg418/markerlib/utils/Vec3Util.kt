@@ -1,9 +1,6 @@
 package com.npg418.markerlib.utils
 
-import com.npg418.markerlib.common.GlobalVec3
 import net.minecraft.network.FriendlyByteBuf
-import net.minecraft.resources.ResourceKey
-import net.minecraft.world.level.Level
 import net.minecraft.world.phys.Vec3
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -28,4 +25,9 @@ private fun Double.num(scale: Int) = BigDecimal.valueOf(this).setScale(scale, Ro
 const val VEC3_EPSILON = 0.001
 fun Vec3.isClose(other: Vec3, epsilon: Double = VEC3_EPSILON) = distanceToSqr(other) <= epsilon * epsilon
 
-fun Vec3.withDimension(dimension: ResourceKey<Level>) = GlobalVec3(this, dimension)
+operator fun Vec3.component1() = x
+operator fun Vec3.component2() = y
+operator fun Vec3.component3() = z
+
+operator fun Vec3.plus(other: Vec3): Vec3 = add(other)
+operator fun Vec3.minus(other: Vec3): Vec3 = subtract(other)

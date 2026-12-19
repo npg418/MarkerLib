@@ -8,21 +8,12 @@ import com.mojang.brigadier.context.CommandContext
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 
-fun literal(
+inline fun literal(
     name: String,
     block: LiteralArgumentBuilder<CommandSourceStack>.() -> Unit,
 ): LiteralArgumentBuilder<CommandSourceStack> = Commands.literal(name).apply(block)
 
-inline fun <reified A : Any> argument(
-    name: String,
-    type: ArgumentType<A>,
-    block: RequiredArgumentBuilder<CommandSourceStack, A>.(CommandContext<CommandSourceStack>.() -> A) -> Unit,
-): RequiredArgumentBuilder<CommandSourceStack, A> {
-    val getter: CommandContext<CommandSourceStack>.() -> A = { getArgument<A>(name) }
-    return Commands.argument(name, type).apply { block(getter) }
-}
-
-fun <T : ArgumentBuilder<CommandSourceStack, T>> T.literal(
+inline fun <T : ArgumentBuilder<CommandSourceStack, T>> T.literal(
     name: String,
     block: LiteralArgumentBuilder<CommandSourceStack>.() -> Unit,
 ): T = then(Commands.literal(name).apply(block))
@@ -31,13 +22,11 @@ inline fun <T : ArgumentBuilder<CommandSourceStack, T>, reified A : Any> T.argum
     name: String,
     type: ArgumentType<A>,
     block: RequiredArgumentBuilder<CommandSourceStack, A>.(CommandContext<CommandSourceStack>.() -> A) -> Unit,
-): T {
-    val getter: CommandContext<CommandSourceStack>.() -> A = { getArgument<A>(name) }
-    return then(Commands.argument(name, type).apply { block(getter) })
-}
+): T = then(Commands.argument(name, type).apply { block { getArgument<A>(name) } })
 
-fun <T : ArgumentBuilder<CommandSourceStack, T>> T.runs(block: CommandContext<CommandSourceStack>.() -> Int): T =
-    executes { it.block() }
+inline fun <T : ArgumentBuilder<CommandSourceStack, T>> T.runs(
+    crossinline block: CommandContext<CommandSourceStack>.() -> Int,
+): T = executes { it.block() }
 
 inline fun <reified T> CommandContext<CommandSourceStack>.getArgument(name: String): T =
     getArgument(name, T::class.java)
