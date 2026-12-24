@@ -22,8 +22,8 @@ data class GlobalVec3(val position: Vec3, val dimension: ResourceKey<Level> = Le
     companion object {
         private val RECORD_CODEC: Codec<GlobalVec3> = RecordCodecBuilder.create { instance ->
             instance.group(
-                Vec3.CODEC.fieldOf("pos").forGetter { it.position },
-                Level.RESOURCE_KEY_CODEC.fieldOf("dimension").forGetter { it.dimension },
+                Vec3.CODEC.fieldOf("pos").forGetter(GlobalVec3::position),
+                Level.RESOURCE_KEY_CODEC.fieldOf("dimension").forGetter(GlobalVec3::dimension),
             ).apply(instance, ::GlobalVec3)
         }
 

@@ -1,8 +1,10 @@
 package com.npg418.markerlib.client.render
 
+import com.npg418.markerlib.client.LabelTokens
 import com.npg418.markerlib.common.MarkerAppearance
 import com.npg418.markerlib.common.MarkerIcon
 import com.npg418.markerlib.common.MarkerLabel
+import com.npg418.markerlib.config.ClientConfig
 import com.npg418.markerlib.utils.pose
 import com.npg418.markerlib.utils.withStack
 import net.minecraft.client.gui.Font
@@ -23,11 +25,23 @@ class Mark(
     val appearance: MarkerAppearance,
     val label: MarkerLabel,
     val position: Vec3,
-    val uuid: UUID?,
     val distance: Double,
+    val uuid: UUID?,
     val placement: Placement,
 ) {
     val isOnScreen = placement is Placement.OnScreen
+    val distanceScale by lazy {
+        with(ClientConfig.DistanceScale) {
+            val base = (refDistance / distance.coerceAtLeast(0.1)).toFloat().coerceIn(minScale, maxScale)
+            base * Camera.zoom.coerceIn(1f, maxZoomScale)
+        }
+    }
+    val topText: String? by lazy {
+        label.top?.let { LabelTokens.expand(it, this) }
+    }
+    val bottomText: String? by lazy {
+        label.bottom?.let { LabelTokens.expand(it, this) }
+    }
 
     companion object {
         val DRAW_ORDER = Comparator<Mark> { a, b ->
@@ -48,8 +62,11 @@ fun GuiGraphics.drawMark(mark: Mark, font: Font) = with(mark) {
     }
     pose.withStack {
         pose.translate(placement.x, placement.y, 0f)
+        if (placement is Placement.OnScreen) {
+            pose.scale(distanceScale, distanceScale, 1f)
+        }
         drawMarkStack(alignment, appearance.color) {
-            label.top?.let {
+            topText?.let {
                 text(font, it)
                 gap(Mark.TEXT_GAP)
             }
@@ -66,7 +83,7 @@ fun GuiGraphics.drawMark(mark: Mark, font: Font) = with(mark) {
                     arrow(icon.scale, placement.angle, icon.arrow!!)
                 }
             }
-            label.bottom?.let {
+            bottomText?.let {
                 gap(Mark.TEXT_GAP)
                 text(font, it)
             }

@@ -3,9 +3,10 @@ package com.npg418.markerlib.common
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import com.npg418.markerlib.MarkerLib
-import com.npg418.markerlib.utils.nullableFieldOf
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.ResourceLocation
+import java.util.*
+import kotlin.jvm.optionals.getOrNull
 
 data class MarkerIcon(
     val texture: ResourceLocation = DEFAULT_ICON,
@@ -26,10 +27,12 @@ data class MarkerIcon(
 
         val CODEC: Codec<MarkerIcon> = RecordCodecBuilder.create { instance ->
             instance.group(
-                ResourceLocation.CODEC.fieldOf("icon").forGetter { it.texture },
-                ResourceLocation.CODEC.nullableFieldOf("arrow").forGetter { it.arrow },
-                Codec.floatRange(MIN_SCALE, MAX_SCALE).fieldOf("scale").forGetter { it.scale },
-            ).apply(instance, ::MarkerIcon)
+                ResourceLocation.CODEC.fieldOf("texture").forGetter(MarkerIcon::texture),
+                ResourceLocation.CODEC.optionalFieldOf("arrow").forGetter { Optional.ofNullable(it.arrow) },
+                Codec.floatRange(MIN_SCALE, MAX_SCALE).fieldOf("scale").forGetter(MarkerIcon::scale),
+            ).apply(instance) { texture, arrow, scale ->
+                MarkerIcon(texture, arrow.getOrNull(), scale)
+            }
         }
     }
 }

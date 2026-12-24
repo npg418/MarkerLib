@@ -27,9 +27,8 @@ object ClientConfig : ConfigSpec(ConfigType.CLIENT) {
     )
     val textScale by entry(1f) ranged 0.25f..2f
 
-    @Name("scale")
-    object Scale {
-
+    @Name("distanceScale")
+    object DistanceScale {
         @Comment(
             "Reference distance (in blocks) at which a marker's distanceScale equals 1.0.",
             "Markers farther than this shrink down to 'minScale'; closer ones grow up to 'maxScale'.",

@@ -6,9 +6,9 @@ import com.npg418.markerlib.common.Marker
 import com.npg418.markerlib.common.MarkerAppearance
 import com.npg418.markerlib.common.MarkerIcon
 import com.npg418.markerlib.common.MarkerLabel
-import com.npg418.markerlib.utils.nullableFieldOf
 import net.minecraft.commands.CommandSourceStack
 import java.util.*
+import kotlin.jvm.optionals.getOrNull
 
 data class ServerMarker(
     val id: String,
@@ -34,13 +34,15 @@ data class ServerMarker(
     companion object {
         val CODEC: Codec<ServerMarker> = RecordCodecBuilder.create { instance ->
             instance.group(
-                Codec.STRING.fieldOf("id").forGetter { it.id },
-                ServerTarget.CODEC.fieldOf("target").forGetter { it.target },
-                MarkerIcon.CODEC.fieldOf("icon").forGetter { it.icon },
-                MarkerAppearance.CODEC.fieldOf("appearance").forGetter { it.appearance },
-                MarkerLabel.CODEC.fieldOf("label").forGetter { it.label },
-                StoredEntitySelector.CODEC.nullableFieldOf("visibleTo").forGetter { it.visibleTo },
-            ).apply(instance, ::ServerMarker)
+                Codec.STRING.fieldOf("id").forGetter(ServerMarker::id),
+                ServerTarget.CODEC.fieldOf("target").forGetter(ServerMarker::target),
+                MarkerIcon.CODEC.fieldOf("icon").forGetter(ServerMarker::icon),
+                MarkerAppearance.CODEC.fieldOf("appearance").forGetter(ServerMarker::appearance),
+                MarkerLabel.CODEC.optionalFieldOf("label", MarkerLabel()).forGetter(ServerMarker::label),
+                StoredEntitySelector.CODEC.optionalFieldOf("visibleTo").forGetter { Optional.ofNullable(it.visibleTo) },
+            ).apply(instance) { id, target, icon, appearance, label, visibleTo ->
+                ServerMarker(id, target, icon, appearance, label, visibleTo.getOrNull())
+            }
         }
     }
 }

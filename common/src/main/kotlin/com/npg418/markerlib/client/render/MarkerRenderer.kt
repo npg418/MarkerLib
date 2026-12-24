@@ -32,13 +32,14 @@ object MarkerRenderer {
                 val placement = screen.place(position)
                 if (placement is Placement.AtEdge && (appearance.hideByBlock || icon.arrow == null)) return@forEachPoint
                 if (appearance.hideByBlock && Camera.isBlocked(position)) return@forEachPoint
+                val distance = Camera.distance(position)
                 marks += Mark(
                     icon = icon,
                     appearance = appearance,
                     label = label,
                     position = position,
+                    distance = distance,
                     uuid = uuid,
-                    distance = Camera.distance(position),
                     placement = placement,
                 )
             }

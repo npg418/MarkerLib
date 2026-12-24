@@ -29,10 +29,10 @@ data class MarkerAppearance(
 
         val CODEC: Codec<MarkerAppearance> = RecordCodecBuilder.create { instance ->
             instance.group(
-                Codec.intRange(MIN_RGB, MAX_RGB).fieldOf("color").forGetter { it.color },
-                Codec.floatRange(MIN_BLEND, MAX_BLEND).fieldOf("blend").forGetter { it.blend },
-                Codec.DOUBLE.fieldOf("entityOffset").forGetter { it.entityOffset },
-                Codec.BOOL.fieldOf("hideByBlock").forGetter { it.hideByBlock },
+                Codec.intRange(MIN_RGB, MAX_RGB).fieldOf("color").forGetter(MarkerAppearance::color),
+                Codec.floatRange(MIN_BLEND, MAX_BLEND).fieldOf("blend").forGetter(MarkerAppearance::blend),
+                Codec.DOUBLE.fieldOf("entityOffset").forGetter(MarkerAppearance::entityOffset),
+                Codec.BOOL.fieldOf("hideByBlock").forGetter(MarkerAppearance::hideByBlock),
             ).apply(instance, ::MarkerAppearance)
         }
     }
