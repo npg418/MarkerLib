@@ -59,13 +59,13 @@ object ModifyCommand {
             }
             literal("icon") {
                 literal("default") {
-                    runs { updateIcon(id) { copy(icon = MarkerIcon.DEFAULT_ICON) } }
+                    runs { updateIcon(id) { copy(texture = MarkerIcon.DEFAULT_ICON) } }
                 }
                 literal("face") {
-                    runs { updateIcon(id) { copy(icon = MarkerIcon.PLAYER_FACE) } }
+                    runs { updateIcon(id) { copy(texture = MarkerIcon.PLAYER_FACE) } }
                 }
                 argument("texture", ResourceLocationArgument.id()) { texture ->
-                    runs { updateIcon(id) { copy(icon = texture()) } }
+                    runs { updateIcon(id) { copy(texture = texture()) } }
                 }
             }
             literal("arrow") {

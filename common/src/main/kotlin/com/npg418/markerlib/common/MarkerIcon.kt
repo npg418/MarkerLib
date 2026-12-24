@@ -8,7 +8,7 @@ import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.ResourceLocation
 
 data class MarkerIcon(
-    val icon: ResourceLocation = DEFAULT_ICON,
+    val texture: ResourceLocation = DEFAULT_ICON,
     val arrow: ResourceLocation? = DEFAULT_ARROW,
     val scale: Float = 1f,
 ) {
@@ -26,7 +26,7 @@ data class MarkerIcon(
 
         val CODEC: Codec<MarkerIcon> = RecordCodecBuilder.create { instance ->
             instance.group(
-                ResourceLocation.CODEC.fieldOf("icon").forGetter { it.icon },
+                ResourceLocation.CODEC.fieldOf("icon").forGetter { it.texture },
                 ResourceLocation.CODEC.nullableFieldOf("arrow").forGetter { it.arrow },
                 Codec.floatRange(MIN_SCALE, MAX_SCALE).fieldOf("scale").forGetter { it.scale },
             ).apply(instance, ::MarkerIcon)
@@ -35,13 +35,13 @@ data class MarkerIcon(
 }
 
 fun FriendlyByteBuf.writeMarkerIcon(markerIcon: MarkerIcon): Unit = with(markerIcon) {
-    writeResourceLocation(icon)
+    writeResourceLocation(texture)
     writeNullable(arrow) { b, r -> b.writeResourceLocation(r) }
     writeFloat(scale)
 }
 
 fun FriendlyByteBuf.readMarkerIcon() = MarkerIcon(
-    icon = readResourceLocation(),
+    texture = readResourceLocation(),
     arrow = readNullable { it.readResourceLocation() },
     scale = readFloat(),
 )

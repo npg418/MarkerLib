@@ -1,43 +1,46 @@
 package com.npg418.markerlib.client.render
 
+import com.npg418.markerlib.client.LiveEntities
+import com.npg418.markerlib.client.forEachPoint
 import com.npg418.markerlib.common.Marker
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.multiplayer.ClientLevel
 import org.joml.Matrix4f
 
 object MarkerRenderer {
-    private val points = mutableListOf<WorldPoint>()
     private val marks = mutableListOf<Mark>()
 
     fun captureMatrices(projection: Matrix4f, view: Matrix4f) = Camera.capture(projection, view)
 
     fun render(g: GuiGraphics, markers: Collection<Marker>, partialTicks: Float) {
         val mc = Minecraft.getInstance()
-        val player = mc.player ?: return
-        val level = mc.level ?: return
         if (mc.options.hideGui) return
-
+        val level = mc.level ?: return
         val screen = Screen.of(g)
-        MarkerLocator.beginFrame(level, player.uuid, partialTicks)
 
-        collect(markers, MarkPlacer(screen, player, mc.font))
-        marks.sortWith(Mark.DRAW_ORDER)
-
-        val painter = MarkPainter(g, mc.font, screen)
-        for (i in marks.indices) painter.paint(marks[i])
         marks.clear()
+        collect(markers, partialTicks, level, screen)
+        marks.sortWith(Mark.DRAW_ORDER)
+        marks.forEach { g.drawMark(it, mc.font) }
     }
 
-    private fun collect(markers: Collection<Marker>, placer: MarkPlacer) {
-        marks.clear()
-        val cameraPos = Camera.position
-        for (marker in markers) {
-            points.clear()
-            MarkerLocator.locate(marker, points)
-            for (i in points.indices) {
-                val point = points[i]
-                val placement = placer.place(marker, point.iconPosition(marker.icon)) ?: continue
-                marks += Mark(marker, point, cameraPos.distanceTo(point.position), placement)
+    private fun collect(markers: Collection<Marker>, partialTicks: Float, level: ClientLevel, screen: Screen) {
+        LiveEntities.refresh(level)
+        for ((_, target, icon, appearance, label) in markers) {
+            target.forEachPoint(level, appearance.entityOffset, partialTicks) { position, uuid ->
+                val placement = screen.place(position)
+                if (placement is Placement.AtEdge && (appearance.hideByBlock || icon.arrow == null)) return@forEachPoint
+                if (appearance.hideByBlock && Camera.isBlocked(position)) return@forEachPoint
+                marks += Mark(
+                    icon = icon,
+                    appearance = appearance,
+                    label = label,
+                    position = position,
+                    uuid = uuid,
+                    distance = Camera.distance(position),
+                    placement = placement,
+                )
             }
         }
     }
